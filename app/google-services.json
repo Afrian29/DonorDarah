@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "692038245640",
+    "project_id": "donordarah-c8f64",
+    "storage_bucket": "donordarah-c8f64.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:692038245640:android:6b5934750b8109292f20bd",
+        "android_client_info": {
+          "package_name": "com.example.donordarah"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBkvbgx5K0kmyJy8GxKwI0_Y_Fb1sINe9k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
