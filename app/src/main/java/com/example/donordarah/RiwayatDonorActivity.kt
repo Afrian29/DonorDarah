@@ -20,7 +20,7 @@ class RiwayatDonorActivity : AppCompatActivity() {
         binding = ActivityRiwayatBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.tvTitle.text = "Riwayat Donor"
+        binding.tvTitle.text = getString(R.string.riwayat_donor_title)
         binding.rvRiwayat.layoutManager = LinearLayoutManager(this)
         binding.rvRiwayat.adapter = adapter
 
@@ -30,13 +30,19 @@ class RiwayatDonorActivity : AppCompatActivity() {
     private fun loadData() {
         val userId = AuthHelper.getCurrentUserId() ?: return
         lifecycleScope.launch {
-            val list = FirestoreHelper.getRiwayatDonor(userId)
-            adapter.updateData(list)
-            
-            if (list.isEmpty()) {
+            try {
+                val list = FirestoreHelper.getRiwayatDonor(userId)
+                adapter.updateData(list)
+
+                if (list.isEmpty()) {
+                    binding.tvEmpty.text = "Belum ada riwayat"
+                    binding.tvEmpty.visibility = View.VISIBLE
+                } else {
+                    binding.tvEmpty.visibility = View.GONE
+                }
+            } catch (e: Exception) {
+                binding.tvEmpty.text = "Gagal memuat data: ${e.message}"
                 binding.tvEmpty.visibility = View.VISIBLE
-            } else {
-                binding.tvEmpty.visibility = View.GONE
             }
         }
     }

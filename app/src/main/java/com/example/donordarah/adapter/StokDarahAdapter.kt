@@ -1,9 +1,12 @@
 package com.example.donordarah.adapter
 
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.content.Intent
+import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.RecyclerView
+import com.example.donordarah.R
+import com.example.donordarah.BroadcastActivity
 import com.example.donordarah.databinding.ItemStokDarahBinding
 import com.example.donordarah.model.StokDarah
 
@@ -33,20 +36,32 @@ class StokDarahAdapter : RecyclerView.Adapter<StokDarahAdapter.ViewHolder>() {
     class ViewHolder(private val binding: ItemStokDarahBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: StokDarah) {
             binding.tvGolongan.text = item.golongan
-            binding.tvJumlah.text = "${item.jumlah} Kantong"
+            binding.tvJumlah.text = binding.root.context.getString(R.string.stok_kantong_format, item.jumlah)
 
-            when {
-                item.jumlah >= 30 -> {
-                    binding.tvStatusLabel.text = "TERSEDIA"
-                    binding.tvStatusLabel.setBackgroundResource(com.example.donordarah.R.drawable.bg_status_tersedia)
+            // Konfigurasi Label Status sebagai Tombol Dinamis
+            if (item.jumlah == 0) {
+                // Kondisi 1: Stok Habis -> Jadi Tombol Broadcast
+                binding.tvStatusLabel.text = "BUTUH DARAH!"
+                binding.tvStatusLabel.setBackgroundResource(R.drawable.bg_status_butuh)
+                binding.tvStatusLabel.setOnClickListener {
+                    val intent = Intent(it.context, BroadcastActivity::class.java).apply {
+                        putExtra("GOLONGAN_DARAH", item.golongan)
+                    }
+                    it.context.startActivity(intent)
                 }
-                item.jumlah >= 1 -> {
-                    binding.tvStatusLabel.text = "TERSEDIA"
-                    binding.tvStatusLabel.setBackgroundResource(com.example.donordarah.R.drawable.bg_status_menipis)
-                }
-                else -> {
-                    binding.tvStatusLabel.text = "BUTUH DARAH!"
-                    binding.tvStatusLabel.setBackgroundResource(com.example.donordarah.R.drawable.bg_status_butuh)
+            } else {
+                // Kondisi 2: Stok Tersedia -> Jadi Tombol Info Lokasi
+                binding.tvStatusLabel.text = "TERSEDIA"
+                val bgRes = if (item.jumlah >= 30) R.drawable.bg_status_tersedia else R.drawable.bg_status_menipis
+                binding.tvStatusLabel.setBackgroundResource(bgRes)
+                
+                binding.tvStatusLabel.setOnClickListener {
+                    AlertDialog.Builder(it.context)
+                        .setTitle("Informasi Lokasi Darah")
+                        .setMessage("Stok darah ${item.golongan} tersedia di UDD PMI Kota Gorontalo.\n\nAlamat: Jl. Drs. Achmad Nadjamuddin No.20\nSilakan datang langsung dengan membawa surat pengantar rumah sakit.")
+                        .setPositiveButton("Tutup", null)
+                        .setIcon(R.drawable.ic_blood_drop)
+                        .show()
                 }
             }
         }

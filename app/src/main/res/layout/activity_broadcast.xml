@@ -26,20 +26,23 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/title" />
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/input_golongan_layout"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
+    <TextView
+        android:id="@+id/label_golongan"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:hint="Golongan Darah"
-        app:layout_constraintTop_toBottomOf="@id/subtitle">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/input_golongan"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:enabled="false" />
-    </com.google.android.material.textfield.TextInputLayout>
+        android:text="Pilih Golongan Darah yang Dibutuhkan:"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/subtitle" />
+
+    <Spinner
+        android:id="@+id/spinner_golongan"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:entries="@array/golongan_darah"
+        app:layout_constraintTop_toBottomOf="@id/label_golongan" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/input_lokasi_layout"
@@ -48,7 +51,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:hint="Lokasi / Rumah Sakit"
-        app:layout_constraintTop_toBottomOf="@id/input_golongan_layout">
+        app:layout_constraintTop_toBottomOf="@id/spinner_golongan">
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/input_lokasi"
             android:layout_width="match_parent"

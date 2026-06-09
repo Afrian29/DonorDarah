@@ -1,11 +1,11 @@
 package com.example.donordarah.helper
 
+import com.example.donordarah.model.KonfirmasiDonor
 import com.example.donordarah.model.PermintaanDarah
 import com.example.donordarah.model.ResponDonor
 import com.example.donordarah.model.StokDarah
 import com.example.donordarah.model.User
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
 import kotlinx.coroutines.tasks.await
 
 object FirestoreHelper {
@@ -20,7 +20,7 @@ object FirestoreHelper {
         return try {
             val snapshot = db.collection("users").document(userId).get().await()
             snapshot.toObject(User::class.java)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
         }
     }
@@ -31,6 +31,20 @@ object FirestoreHelper {
 
     suspend fun updateFcmToken(userId: String, token: String) {
         db.collection("users").document(userId).update("fcmToken", token).await()
+    }
+
+    suspend fun getTokensForDonor(golonganDarah: String): List<String> {
+        return try {
+            val snapshot = db.collection("users")
+                .whereEqualTo("peran", "pendonor")
+                .whereEqualTo("golonganDarah", golonganDarah)
+                .whereEqualTo("statusAktif", true) // "status_siap" disesuaikan ke field statusAktif
+                .get().await()
+            snapshot.documents.mapNotNull { it.getString("fcmToken") }
+                .filter { it.isNotEmpty() }
+        } catch (_: Exception) {
+            emptyList()
+        }
     }
 
     suspend fun updateUser(user: User) {
@@ -55,18 +69,27 @@ object FirestoreHelper {
     suspend fun getPermintaanAktifResipien(resipienId: String): PermintaanDarah? {
         val snapshot = db.collection("permintaanDarah")
             .whereEqualTo("resipienId", resipienId)
-            .whereEqualTo("status", "aktif")
+            .whereEqualTo("status", "aktif") // Sesuaikan jika di DB pakai "Mencari Pendonor"
             .limit(1)
             .get().await()
         return snapshot.documents.firstOrNull()?.toObject(PermintaanDarah::class.java)
     }
 
+    suspend fun getPermintaanById(id: String): PermintaanDarah? {
+        return try {
+            val snapshot = db.collection("permintaanDarah").document(id).get().await()
+            snapshot.toObject(PermintaanDarah::class.java)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     suspend fun getRiwayatPermintaan(resipienId: String): List<PermintaanDarah> {
         val snapshot = db.collection("permintaanDarah")
             .whereEqualTo("resipienId", resipienId)
-            .orderBy("createdAt", Query.Direction.DESCENDING)
             .get().await()
         return snapshot.documents.mapNotNull { it.toObject(PermintaanDarah::class.java) }
+            .sortedByDescending { it.createdAt }
     }
 
     suspend fun updateStatusPermintaan(permintaanId: String, status: String) {
@@ -100,9 +123,9 @@ object FirestoreHelper {
     suspend fun getRiwayatDonor(pendonorId: String): List<ResponDonor> {
         val snapshot = db.collection("responDonor")
             .whereEqualTo("pendonorId", pendonorId)
-            .orderBy("createdAt", Query.Direction.DESCENDING)
             .get().await()
         return snapshot.documents.mapNotNull { it.toObject(ResponDonor::class.java) }
+            .sortedByDescending { it.createdAt }
     }
 
     suspend fun sudahMerespon(permintaanId: String, pendonorId: String): Boolean {
@@ -112,5 +135,12 @@ object FirestoreHelper {
             .limit(1)
             .get().await()
         return !snapshot.isEmpty
+    }
+
+    // KONFIRMASI DONOR
+    suspend fun kirimKonfirmasiDonor(konfirmasi: KonfirmasiDonor) {
+        val docRef = db.collection("konfirmasi_donor").document()
+        val data = konfirmasi.copy(id = docRef.id)
+        docRef.set(data).await()
     }
 }

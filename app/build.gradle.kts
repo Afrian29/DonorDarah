@@ -49,6 +49,7 @@ dependencies {
     implementation(libs.firebase.database)
     implementation(libs.googleid)
     implementation(libs.material)
+    implementation(libs.okhttp)
 
     // Firebase
     implementation(platform(libs.firebase.bom))

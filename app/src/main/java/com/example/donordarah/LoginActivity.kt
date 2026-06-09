@@ -10,7 +10,9 @@ import com.example.donordarah.helper.AuthHelper
 import com.example.donordarah.helper.FirestoreHelper
 import com.example.donordarah.helper.PreferenceHelper
 import com.google.android.material.snackbar.Snackbar
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class LoginActivity : AppCompatActivity() {
     private lateinit var binding: ActivityLoginBinding
@@ -48,6 +50,9 @@ class LoginActivity : AppCompatActivity() {
                 if (userId != null) {
                     val user = FirestoreHelper.getUser(userId)
                     if (user != null) {
+                        // Perbarui token FCM setiap kali login berhasil
+                        updateFcmToken(userId)
+                        
                         PreferenceHelper.savePeran(this@LoginActivity, user.peran)
                         redirectUser(user.peran)
                     } else {
@@ -69,5 +74,16 @@ class LoginActivity : AppCompatActivity() {
             startActivity(Intent(this, ResipienMainActivity::class.java))
         }
         finish()
+    }
+
+    private fun updateFcmToken(userId: String) {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                val token = task.result
+                lifecycleScope.launch {
+                    FirestoreHelper.updateFcmToken(userId, token)
+                }
+            }
+        }
     }
 }

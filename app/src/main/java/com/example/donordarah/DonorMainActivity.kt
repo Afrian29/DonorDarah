@@ -1,9 +1,12 @@
 package com.example.donordarah
 
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.GravityCompat
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.donordarah.databinding.ActivityDonorMainBinding
 import com.example.donordarah.helper.AuthHelper
@@ -11,10 +14,19 @@ import com.example.donordarah.helper.DateHelper
 import com.example.donordarah.helper.FirestoreHelper
 import com.example.donordarah.helper.PreferenceHelper
 import com.google.android.material.snackbar.Snackbar
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.launch
 
 class DonorMainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityDonorMainBinding
+
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (!isGranted) {
+            Snackbar.make(binding.root, "Izin notifikasi ditolak. Anda tidak akan menerima info donor.", Snackbar.LENGTH_LONG).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -23,6 +35,30 @@ class DonorMainActivity : AppCompatActivity() {
 
         setupUI()
         loadProfile()
+        checkNotificationPermission()
+        updateFcmToken()
+    }
+
+    private fun checkNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    private fun updateFcmToken() {
+        val userId = AuthHelper.getCurrentUserId() ?: return
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                val token = task.result
+                lifecycleScope.launch {
+                    FirestoreHelper.updateFcmToken(userId, token)
+                }
+            }
+        }
     }
 
     private fun setupUI() {
@@ -69,7 +105,7 @@ class DonorMainActivity : AppCompatActivity() {
             val user = FirestoreHelper.getUser(userId)
             if (user != null) {
                 binding.tvNamaUser.text = user.nama
-                binding.tvGolonganLabel.text = "Golongan Darah: ${user.golonganDarah}"
+                binding.tvGolonganLabel.text = getString(R.string.golongan_darah_format, user.golonganDarah)
                 binding.switchStatus.isChecked = user.statusAktif
                 binding.tvStatusLabel.text = if (user.statusAktif) "Siap Donor" else "Tidak Aktif"
             }

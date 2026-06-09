@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">DonorDarah</string>
+    <string name="golongan_darah_format">Golongan Darah: %1$s</string>
+    <string name="stok_kantong_format">%1$d Kantong</string>
+    <string name="riwayat_donor_title">Riwayat Donor</string>
+    <string name="riwayat_permintaan_title">Riwayat Permintaan</string>
+    <string name="respon_permintaan_format">Merespon permintaan ID: %1$s</string>
+    <string name="permintaan_detail_format">Permintaan %1$s di %2$s</string>
 </resources>

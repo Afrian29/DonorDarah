@@ -39,3 +39,13 @@ data class ResponDonor(
     val statusRespon: String = "",   // "bisa" | "tidak_bisa"
     val createdAt: Timestamp? = null
 )
+
+data class KonfirmasiDonor(
+    val id: String = "",
+    val permintaanId: String = "",
+    val resipienId: String = "",
+    val namaResipien: String = "",
+    val golonganDarah: String = "",
+    val status: String = "Selesai Verified",
+    val createdAt: Timestamp? = null
+)
